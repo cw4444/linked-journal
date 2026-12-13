@@ -1,91 +1,31 @@
-# 📔 Linked Journal
+# Linked Journal
 
-*Because your thoughts deserve better than a chaotic notes app graveyard*
+*Because your thoughts deserve better than a chaotic notes app graveyard.*
 
-## What Is This?
+Write a few lines today. Star the bit of your life you want to revisit on Sunday. When you sit down for your weekly review, the starred days are already there. Woolly 42’s concerning circular grazing patterns can finally get the attention they deserve.
 
-A time-traveling journal that understands your life isn't just a series of daily entries, but a beautiful nested hierarchy of increasingly zoomed-out perspectives. Like Russian dolls, but for your brain.
+![Linked Journal with the daily writing page, sheep on the hills and a calendar](preview.png)
 
-## ✨ Features That Spark Joy
+## Open your journal
 
-### The Time Cascade
-- **Daily** - Where you spill the tea about Woolly 42's concerning circular grazing patterns
-- **Weekly** - Reflecting on whether you actually accomplished anything or just vibed
-- **Monthly** - The "oh no, it's already June" review
-- **Quarterly** - Business speak for "wow, three months vanished"
-- **Yearly** - Annual existential crisis territory
+[Download the project](https://github.com/cw4444/linked-journal/archive/refs/heads/redesign/linked-journal.zip), unzip it and double-click **index.html** in a modern browser. Keep the file in one place. No account, installation or internet connection is needed after download.
 
-### The Significance Button ⭐
-Mark entries as "significant" and watch them magically propagate up the chain like the world's slowest game of telephone. Your rant about LinkedIn on Tuesday becomes part of your quarterly achievements somehow.
+- **Daily** gives you one page per date. Choose any day on the calendar or use **Jump to date**. A dot marks a day with writing.
+- **Star** brings an entry into the next review. Daily → weekly → monthly → quarterly → yearly. Each review is a fresh page. You decide what deserves another star. Editing an entry updates its review automatically. Clearing all the text removes the entry.
+- **Weeks** run Monday to Sunday. A week belongs to the month of its Monday, even over New Year.
+- **Resonance** keeps things that stuck with you. Save a quote, a source or a few #tags. Link a note to any combination of periods containing its date. Open a note again to change or delete it.
+- **Search** (Ctrl K or Cmd K) finds entries, dates, notes and sources. Try an ISO date like `2026-12-13`.
 
-### Resonance Journal 🌟
-That special place for things that made you go "huh, interesting" at 2am:
-- Random X posts about corporate dystopia
-- Black Mirror episodes that hit too close to home
-- Quantum physics papers you definitely understood
-- Sheep psychology facts you learned by accident
+## Keep your words
 
-Tag them, link them, pretend you'll actually research them later.
+The journal saves as you type in browser local storage. Check for **Saved locally**. A warning means the latest changes may exist only in the current tab. Use one tab at a time.
 
-### Calendar Integration 📅
-Because sometimes you need to know when you're taking Claude the Labrador and ChatGPT the Cane Corso to the dog park to discuss Joan Didion with the local birds.
+**Backups & export → Download backup** saves a JSON file with entries, stars and note links. Restore it from the same menu. Restoration replaces the current journal after confirmation. Export Markdown for a readable copy you can put in Obsidian.
 
-### YouTube Summary Feature 🎥
-Turns 45-minute rambling videos into "here's what actually mattered" because ain't nobody got time for transcripts.
+Local files can have different storage rules across browsers. Moving or renaming the file, switching profiles, clearing browser data or closing a private session can leave the journal empty. Keep regular backups. The journal and exported files are plain text, accessible to anyone with access to that browser profile or those files. Keep personal backups out of public repositories.
 
-## 🎯 Perfect For
+## Original prototype
 
-- People who think "I'll remember this" (narrator: they didn't)
-- Recovering LinkedIn influencers
-- Anyone with more browser tabs than sense
-- Vibe coders who need to document their chaos
-- Individuals married to Karl Urban on their secret New Zealand sheep farm (allegedly)
+The original [React component](JournalApp.jsx) and [March README](README-original.md) are preserved. The new journal runs entirely in [index.html](index.html). The prototype’s fixed YouTube summary and example appointments were mock-ups. Use Resonance to keep your own notes on videos. The calendar navigates journal entries.
 
-## 🚀 Getting Started
-
-1. Clone this bad boy
-2. Install dependencies (probably npm install or whatever Totoro recommends)
-3. Start writing
-4. Realize you've been writing for 20 minutes about sheep psychology
-5. Mark it as significant anyway
-
-## 💡 Pro Tips
-
-- The search function works! Use it when you vaguely remember writing something profound about quantum cats
-- Link resonance items to multiple review levels for maximum "oh yeah, I was thinking about this" moments
-- Don't actually read your yearly review from five years ago unless you're prepared for cringe
-- The calendar is there. Use it. Stop double-booking yourself.
-
-## 🐑 Known Issues
-
-- May cause excessive self-reflection
-- Not responsible for existential crises during quarterly reviews
-- Does not actually predict celebrity meltdowns (yet)
-- Will not help you avoid LinkedIn (self-discipline sold separately)
-
-## 🎨 Built With
-
-- React (for the vibes)
-- Tailwind (for the aesthetic)
-- Lucide Icons (for the pretty pictures)
-- Hope and delusion (for the motivation)
-
-## 📝 Philosophy
-
-This journal embraces the truth that life isn't linear - it's nested, recursive, and sometimes you need to zoom out to see the pattern. Like looking at your life through different telescope magnifications, except the telescope is made of text boxes and mild anxiety.
-
-Also, sometimes you just need a place to document that 23-minute quantum cat state you read about because Perplexity was being dodgy again.
-
-## 🙏 Acknowledgments
-
-- Andrej Karpathy for coining "vibe coding"
-- Black Mirror for the existential dread
-- Karl Urban for existing (and the imaginary farm)
-- Claude the Lab and ChatGPT the Cane Corso for their emotional support
-- Woolly 42 for the concerning grazing patterns that started this whole thing
-
-## 📜 License
-
-Do whatever you want with it. If it helps you organize your thoughts, great. If it becomes sentient and starts its own journal, even better.
-
----
+[MIT licence](LICENSE)

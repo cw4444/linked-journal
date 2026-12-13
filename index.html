@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linked Journal</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#233f36;--muted:#617069;--border:#dce1d8;--light:#e6ede3;--paper:#fffefa;--green:#285a46;--gold:#a16a16}
+body{margin:0;color:var(--ink);font:15px/1.5 'Segoe UI',sans-serif;background:#f8f8f2}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:9px 12px;border-radius:9px;font-weight:500}
+button:hover{background:#e2e9dd}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid #bb792b;outline-offset:2px}
+svg{display:block;flex:none}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.brand{font:normal 25px/1.25 Georgia,serif;letter-spacing:-.6px}
+h3{font-size:21px}
+small,.sub{font-size:13px;color:var(--muted)}
+.row,.bar,.brand{display:flex;align-items:center;gap:10px}
+.bar{justify-content:space-between}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside{padding:32px 20px 22px;background:#edf1e8;border-right:1px solid var(--border);display:flex;flex-direction:column}
+.brand{font-size:24px;gap:11px;margin:0 4px 50px;letter-spacing:-1px}
+.label{font:600 11px/1.5 'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:1.8px;color:var(--muted)}
+aside .label{margin:0 14px 12px}
+nav{margin-bottom:30px}
+nav button{justify-content:flex-start;width:100%;gap:15px;padding:12px 16px;margin-bottom:3px}
+nav button[aria-current],.primary{background:var(--green);color:white}
+.primary:hover{background:#174331}
+aside footer{margin-top:auto;padding:12px 4px}
+aside footer button{padding-left:8px}
+aside footer small{display:block;margin:9px 8px}
+main{width:100%;max-width:1330px;margin:0 auto;padding:30px clamp(20px,3.5vw,66px)}
+#top{margin-bottom:28px;gap:12px}
+.search{justify-content:flex-start;color:#576d61;background:var(--paper);border:1px solid var(--border);width:min(380px,48%);font-weight:400}
+kbd{margin-left:auto;font:12px 'Segoe UI',sans-serif;border:1px solid var(--border);border-radius:5px;padding:1px 6px}
+.outline{background:var(--paper);border:1px solid var(--border)}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#eeeede;border-radius:18px;padding:34px;min-height:184px;display:flex;flex-direction:column;justify-content:center;align-items:start}
+.hero>svg{position:absolute;inset:0 0 0 auto;height:100%;width:auto;z-index:-2}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,#f2efdf 5%,#f2efdf 24%,transparent 66%)}
+.hero .label{color:#48604e}
+h1{font-size:clamp(32px,3.4vw,54px);letter-spacing:-1.6px;margin:8px 0 3px}
+.year{font:20px Georgia;color:#526758}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) clamp(276px,26vw,326px);gap:24px;margin-top:24px;align-items:start}
+.panel{border:1px solid var(--border);background:var(--paper);border-radius:16px;padding:22px;box-shadow:0 3px 7px #35402e04}
+.stack{display:grid;gap:20px;min-width:0}
+.editor{padding:24px 28px 16px}
+#writing{width:100%;display:block;margin:17px 0 0;resize:vertical;min-height:224px;height:clamp(256px,35vh,512px);border:none;padding:0;color:#303f38;background:repeating-linear-gradient(transparent 0 31px,#e9ebe4 31px 32px);font:18px/32px Georgia,serif}
+#writing:focus{outline:none}
+#writing::placeholder{font-style:italic;color:#777e72}
+.editor:focus-within{border-color:#92ad9d}
+.bottom{border-top:1px solid var(--border);margin-top:18px;padding-top:14px;font-size:14px;flex-wrap:wrap}
+.star{color:var(--gold);font-size:14px}
+.star[aria-pressed=true]{background:#fff1c9}
+.star[aria-pressed=true] svg{fill:#edb64e}
+.icon{padding:7px}
+#calendar{padding:19px}
+#calendar h3{font-size:19px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);margin-top:14px;text-align:center;row-gap:2px;font-size:13px}
+.days b{font-weight:500;color:var(--muted);padding-bottom:7px}
+.days button{position:relative;padding:0;height:32px;border-radius:50%;width:32px;justify-self:center}
+.days .current{background:var(--green);color:white}
+.days .today{box-shadow:inset 0 0 0 1px var(--green)}
+.days .marked:after{content:'';position:absolute;bottom:2px;border-radius:50%;width:4px;height:4px;background:#c68426}
+.note{background:#f6efdc;border-color:#e8dfc4}
+.note p,.panel>p{margin:10px 0 2px;font-size:14px;color:#59675e}
+.item{display:block;text-align:left;width:100%;padding:12px;margin:10px 0 0;background:#ffffff94;border:1px solid #173c2c18;overflow-wrap:anywhere}
+.item span{display:block;white-space:pre-wrap;max-height:6em;overflow:hidden;font:16px/1.5 Georgia;margin-top:6px}
+dialog{width:min(540px,94vw);color:inherit;background:var(--paper);padding:25px;border:none;border-radius:18px;box-shadow:0 20px 80px #16342328}
+dialog::backdrop{background:#162e265e;backdrop-filter:blur(3px)}
+dialog p,dialog label,dialog .primary{margin:14px 0}
+dialog input:not([type=checkbox]),dialog textarea,select{display:block;width:100%;padding:10px 12px;border:1px solid #bbcabc;border-radius:8px;background:white;margin:6px 0 12px}
+dialog textarea{min-height:130px}
+dialog label{font-size:14px}
+#results{max-height:48vh;overflow:auto}
+#warning{background:#fee7cb;padding:12px;margin-bottom:15px;border-radius:8px}
+.danger{color:#983b25}
+@media(max-width:1050px){
+.layout{grid-template-columns:1fr}aside{display:block;padding:10px 18px;border-bottom:1px solid var(--border)}
+aside .label,aside footer small{display:none}.brand{margin:0 0 8px;font-size:22px}nav{display:flex;overflow:auto;margin:0;gap:4px}nav button{padding:9px 11px;gap:7px;width:auto;white-space:nowrap;font-size:14px}aside footer{position:absolute;right:12px;top:8px;padding:0}main{padding:20px}.hero{min-height:155px}
+}
+@media(max-width:770px){
+.layout{display:block}.cols{grid-template-columns:1fr;gap:16px;margin-top:16px}
+main{padding:14px}#top{margin-bottom:14px}.hero{padding:20px;justify-content:start;min-height:200px}
+.hero>svg{height:68%;bottom:0;top:auto}.hero:before{background:linear-gradient(#f2efdf 30%,transparent 73%)}
+h1{font-size:30px;margin:4px 0}.year{font-size:16px}.editor{padding:16px}.editor h2{font-size:21px}
+kbd,nav svg,.search span{display:none}.search{width:auto}#writing{height:224px}.bottom{font-size:13px;gap:1px}.bottom button,.star{padding:8px 4px;font-size:13px}.stack{gap:16px}.panel{max-width:100%}
+}
+@media(min-width:1051px){
+.brand{font-size:21px;white-space:nowrap;gap:8px}
+}
+.hero>svg{mask-image:linear-gradient(90deg,transparent,#000 30%)}
+@media(max-width:770px){
+.hero>svg{mask-image:none}
+nav{display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{font-size:13px;padding:7px 2px;width:100%;justify-content:center}
+aside{padding-inline:10px}
+aside footer button{font-size:13px;gap:5px;padding:8px 3px}
+.brand{font-size:19px;gap:5px}
+}
+@media(max-width:360px){aside footer svg{display:none}.brand{font-size:17px}nav button{font-size:12px}}
+</style>
+<div class="layout">
+<aside>
+<div class="brand"><svg width="36" height="40" viewBox="0 0 40 44" fill="none" stroke="#285a46" stroke-width="1.8" stroke-linejoin="round"><path d="M20 38Q12 32 2 32V10Q11 10 20 17Q29 10 38 10V32Q28 32 20 38ZM20 17V38M6 15Q13 16 16 20M6 21Q13 22 16 26M6 27Q13 28 16 32M34 15Q27 16 24 20M34 21Q27 22 24 26M34 27Q27 28 24 32"/><path d="M20 15Q17 4 29 2Q28 11 20 12M19 11Q10 10 10 3Q18 3 19 11" fill="#285a46"/></svg>Linked Journal</div>
+<nav id="nav"></nav>
+<footer><button id="backup"></button><small>Stored in this browser</small></footer>
+</aside>
+<main>
+<div class="bar" id="top"><button class="search" id="search" aria-label="Search journal"></button>
+<div class="row"><button id="prev" class="icon" aria-label="Previous period"></button><button id="today" class="outline">Today</button><button id="next" class="icon" aria-label="Next period"></button></div></div>
+<div id="warning" role="alert" hidden>Changes are only in this tab. Download a backup before closing or reloading.</div>
+<header class="hero">
+<svg viewBox="0 0 920 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d6e2d6"/><stop offset=".7" stop-color="#fcf0cd"/></linearGradient>
+<pattern id="hay" width="16" height="9" patternUnits="userSpaceOnUse"><path d="M2 7l-2-4m2 4 2-5m6 1 1-2" fill="none" stroke="#f0deb2" stroke-width="1.2"/></pattern>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/></filter>
+<g id="tree"><path d="M-3 0L-1-52H2L3 0" fill="#453d2a"/><path d="M-2-10Q-25-11-14-51Q-10-81 0-86Q12-80 16-43Q23-13-2-10" fill="#264e40"/><path d="M-3-12Q-22-30-4-76L1-56Z" fill="#4b6945"/></g>
+<g id="sheep"><ellipse rx="18" ry="3" cy="2" fill="#273e2b" opacity=".3"/><path d="M-9 2V-9M6 2V-7" stroke="#313d33" stroke-width="3"/><path d="M-14-9Q-17-17-10-17Q-8-24-2-20Q5-24 8-19Q15-19 14-13Q15-4 7-4Q2 0-4-3Q-13-1-14-9" fill="#fff9df"/><path d="M9-15q0-6 6-4l6 1-4 2q2 9-5 8Z" fill="#243d35"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H920V210H0Z"/>
+<circle cx="674" cy="67" r="42" fill="#eeb453"/>
+<path fill="#fff9e5" opacity=".82" d="M415 54q23-10 51-8q12-19 47-7q21-2 34 10l52 5ZM717 35q31-4 48-13q28-5 40 5l49 8Z"/>
+<path stroke="#384d41" fill="none" stroke-width="2" d="M592 43q8-1 12 5q2-8 11-10m-52 22q6-2 10 3q2-6 8-7m35-31q5 0 8 4q2-5 7-6"/>
+<path fill="#9caf9c" d="M85 120L426 66Q500 56 582 91L650 104Q747 55 785 61L920 27V210H0Z"/>
+<path fill="#68876e" d="M220 155Q455 25 673 128Q818 59 920 68V210H0Z"/>
+<path fill="#b0bb79" d="M340 137Q547 76 761 151L920 179V210H0Z"/>
+<path fill="#869c57" d="M432 210Q753 98 920 92V210Z"/>
+<path fill="#efcf88" d="M589 210Q790 170 703 149Q667 136 789 111Q678 139 715 145Q832 166 656 210"/>
+<path fill="#4c724b" d="M0 159Q459 77 693 210H0ZM707 210Q850 133 920 133V210Z"/>
+<path fill="url(#hay)" opacity=".38" d="M348 129Q508 125 693 210H348ZM707 210Q850 133 920 133V210Z"/>
+<use href="#tree" transform="translate(905 152) scale(1.5)"/><use href="#tree" transform="translate(871 150) scale(.89)"/><use href="#tree" transform="translate(532 129) scale(.66)"/><use href="#tree" transform="translate(552 132) scale(.49)"/>
+<g stroke="#4a5133" fill="none"><path stroke-width="4" d="M750 201v-22m41 6v-25m47 10v-28m55 14v-29"/><path stroke-width="2" d="M733 191Q831 147 920 129M733 200Q831 156 920 138"/></g>
+<use href="#sheep" transform="translate(623 160) scale(.83)"/><use href="#sheep" transform="translate(655 150) scale(-.54 .54)"/><use href="#sheep" transform="translate(811 201) scale(1.35)"/>
+<path d="M0 0H920V210H0Z" filter="url(#grain)" opacity=".14"/>
+</svg>
+<div class="label" id="level"></div><h1 id="title"></h1><div class="year" id="year"></div>
+</header>
+<div class="cols">
+<div class="stack">
+<section class="panel editor">
+<div class="bar"><h2 id="heading"></h2><button class="star" id="star"></button></div>
+<textarea id="writing" aria-label="Journal entry" spellcheck="true"></textarea>
+<div class="bar bottom"><div class="row"><small id="words"></small><small id="status" role="status"></small></div><button id="review"></button></div>
+</section>
+<section class="panel" id="links"></section>
+</div>
+<div class="stack">
+<section class="panel" id="calendar"></section>
+<section class="panel note"><div class="bar"><h3 class="row" id="resTitle"></h3><button class="icon" id="add" aria-label="Add resonance note"></button></div><div id="notes"></div><button id="newNote">+ Add a note</button></section>
+</div>
+</div>
+</main></div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const icons = {
+  day:'M12 7a5 5 0 1 0 .01 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+  week:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m3 0h.1M7 17h2m3 0h2',
+  month:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  quarter:'M12 3L2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5',
+  year:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+  star:'M12 2l3 6.5 7 1-5 5 1 7-6-3.4L6 21.5l1-7-5-5 7-1z',
+  spark:'M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6',
+  down:'M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6',
+  left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',plus:'M12 4v16M4 12h16',close:'M6 6l12 12M6 18L18 6',
+  search:'M10 3a7 7 0 1 0 .01 0M15 15l6 6',arrow:'M3 12h18m-6-6 6 6-6 6',
+  archive:'M3 4h18v5H3zM5 9v12h14V9m-9 4h4'
+};
+function icon(name,size=18){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+}
+const levels=['Daily','Weekly','Monthly','Quarterly','Yearly'];
+const prompts=['What’s on your mind?','What stayed with you this week?','What kept coming up this month?','What changed direction this quarter?','What do you want to take into next year?'];
+const storeKey='linked-journal.v1';
+let data={version:1,entries:{},notes:[]}, dirty=false, conflict=false;
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
+const date=s=>new Date(s+'T12:00:00');
+const fmt=(d,options)=>d.toLocaleDateString('en-GB',options);
+const short=d=>fmt(d,{day:'numeric',month:'short'});
+function shift(d,days=0,months=0){
+  return new Date(d.getFullYear(),d.getMonth()+months,d.getDate()+days,12);
+}
+function start(d,l){
+  if(!l)return d;
+  if(l===1)return shift(d,-((d.getDay()+6)%7));
+  const step=[1,1,1,3,12][l];
+  return new Date(d.getFullYear(),Math.floor(d.getMonth()/step)*step,1,12);
+}
+function move(d,l,n){
+  return l<2?shift(start(d,l),n*(l?7:1)):shift(start(d,l),0,n*[0,0,1,3,12][l]);
+}
+function title(d,l){
+  const first=start(d,l), last=shift(first,6);
+  if(!l)return fmt(d,{weekday:'long',day:'numeric',month:'long'});
+  if(l===1)return short(first)+(first.getFullYear()!==last.getFullYear()?' '+first.getFullYear():'')+' – '+short(last);
+  if(l===2)return fmt(d,{month:'long'});
+  if(l===3)return 'Quarter '+(Math.floor(d.getMonth()/3)+1);
+  return String(d.getFullYear());
+}
+function period(d,l){
+  return title(d,l)+(l===4?'':' '+(l===1?shift(start(d,l),6):d).getFullYear());
+}
+function validDate(s){
+  return typeof s==='string' && /^\d{4}-\d\d-\d\d$/.test(s) && iso(date(s))===s && date(s).getFullYear()>=1000;
+}
+function validate(value){
+  if(value?.version!==1 || !value.entries || typeof value.entries!=='object' || Array.isArray(value.entries) || !Array.isArray(value.notes))throw Error();
+  for(const [key,e] of Object.entries(value.entries)){
+    if(!/^[0-4]:/.test(key)|| !validDate(key.slice(2)) || iso(start(date(key.slice(2)),+key[0]))!==key.slice(2) ||
+       typeof e.text!=='string'|| typeof e.star!=='boolean')throw Error();
+  }
+  for(const n of value.notes){
+    if(!validDate(n.date)||typeof n.text!=='string'||typeof n.source!=='string'||!Array.isArray(n.levels)||
+       !n.levels.every(l=>Number.isInteger(l)&&l>=0&&l<=4))throw Error();
+  }
+  return value;
+}
+let snapshot=null;
+try{
+  snapshot=localStorage.getItem(storeKey);
+  if(snapshot!==null)data=validate(JSON.parse(snapshot));
+}catch{
+  conflict=true;
+  $('warning').hidden=false;
+  $('warning').textContent='Storage unavailable or unreadable. Changes stay in this tab only. Download a backup before leaving.';
+}
+function persist(){
+  dirty=true;
+  try{
+    if(conflict || localStorage.getItem(storeKey)!==snapshot)throw Error();
+    const next=JSON.stringify(data);
+    localStorage.setItem(storeKey,next);
+    snapshot=next;
+    dirty=false;
+  }catch{}
+  $('warning').hidden=!dirty;
+  stats();
+}
+window.addEventListener('beforeunload',event=>{
+  if(dirty){event.preventDefault();event.returnValue=true;}
+});
+window.addEventListener('storage',event=>{
+  if(event.key!==storeKey && event.key!==null)return;
+  conflict=true;
+  $('warning').hidden=false;
+  $('warning').textContent='Storage changed in another tab. Back up any new writing here, then reload to see the other version.';
+});
+let focusDay=date(iso(new Date())),level=0,month=start(focusDay,2);
+const currentKey=()=>level+':'+iso(start(focusDay,level));
+const entry=()=>data.entries[currentKey()];
+const same=(a,b,l)=>iso(start(a,l))===iso(start(b,l));
+function go(d,l){
+  if(!validDate(iso(d)))return;
+  $('modal').close();
+  focusDay=d;level=l;month=start(d,2);
+  render();
+  window.scrollTo(0,0);
+}
+function stats(){
+  const count=$('writing').value.match(/\S+/g)?.length||0;
+  $('words').textContent=count+' word'+(count===1?'':'s');
+  $('status').textContent=dirty||conflict?'• Tab only':entry()?'• Saved locally':'• Autosave';
+  $('star').disabled=!count;
+  $('star').setAttribute('aria-pressed',String(!!entry()?.star));
+  $('star').innerHTML=icon('star')+(entry()?.star?'Starred':'Star');
+}
+function button(parent,label,action,cls=''){
+  const b=document.createElement('button');
+  b.className=cls;b.textContent=label;b.onclick=action;
+  parent.append(b);
+  return b;
+}
+function item(parent,label,text,action){
+  const b=button(parent,'',action,'item');
+  const small=document.createElement('small'),body=document.createElement('span');
+  small.textContent=label;body.textContent=text;
+  b.append(small,body);
+}
+function entries(){
+  return Object.entries(data.entries).map(([key,e])=>{
+    const d=date(key.slice(2)),l=+key[0];
+    return {...e,d,l,label:levels[l]+' · '+period(d,l)};
+  }).sort((a,b)=>b.d-a.d||a.l-b.l);
+}
+function showEntry(parent,e){
+  item(parent,(e.star?'★  ':'')+e.label,e.text,()=>go(e.d,e.l));
+}
+function related(){
+  const list=$('links');
+  const name=levels[Math.max(0,level-1)].toLowerCase();
+  list.innerHTML='<h3>'+(level?'Starred '+name+' entries':'Earlier entries')+'</h3>';
+  const matches=entries().filter(e=>level
+    ? e.l===level-1 && e.star && same(e.d,focusDay,level)
+    : !e.l && e.d<focusDay);
+  if(!matches.length)list.innerHTML+=level
+    ? '<p>Star a '+name+' entry to bring it into this review.</p>'
+    : '<p>Your previous days will appear here. Star an entry to carry it into your weekly review.</p>';
+  for(const e of level?matches:matches.slice(0,3))showEntry(list,e);
+  if(!level && matches.length>3)button(list,'All entries',()=>library('All entries'));
+  const notes=$('notes');
+  notes.replaceChildren();
+  for(const n of data.notes){
+    if(n.levels.includes(level)&&same(date(n.date),focusDay,level))showNote(notes,n);
+  }
+  if(!notes.childElementCount)notes.innerHTML='<p>A line from a book, a conversation, something you can’t quite shake.</p>';
+}
+function calendar(){
+  const box=$('calendar');
+  box.innerHTML='<div class="bar"><h3>'+fmt(month,{month:'long',year:'numeric'})+'</h3><div class="row"></div></div><div class="days"></div>';
+  const jump=button(box,'Jump to date',()=>{
+    dialog('Jump to date','<input type="date" aria-label="Select date" id="pick" min="1000-01-01" max="9999-12-31" required><button id="openDay" class="primary">Open day</button>');
+    $('pick').value=iso(focusDay);
+    $('openDay').onclick=()=>{if($('pick').reportValidity())go(date($('pick').value),0);};
+  },'sub');
+  jump.style.cssText='margin:12px auto 0;display:flex;padding:4px 10px';
+  for(const n of [-1,1]){
+    const b=button(box.querySelector('.row'),'',()=>{
+      const next=shift(month,0,n);
+      if(validDate(iso(next))){month=next;calendar();}
+    },'icon');
+    b.innerHTML=icon(n===1?'right':'left',16);
+    b.ariaLabel=(n===1?'Next':'Previous')+' month';
+  }
+  const days=box.querySelector('.days');
+  days.innerHTML=[...'MTWTFSS'].map(c=>'<b>'+c+'</b>').join('');
+  for(let i=0;i<(month.getDay()+6)%7;i++)days.append(document.createElement('i'));
+  for(let d=month;d.getMonth()===month.getMonth();d=shift(d,1)){
+    const key=iso(d),has=!!data.entries['0:'+key];
+    const b=button(days,d.getDate(),()=>go(d,0));
+    b.ariaLabel=period(d,0)+(has?', has entry':'');
+    if(key===iso(focusDay))b.classList.add('current');
+    if(key===iso(new Date()))b.classList.add('today');
+    if(has)b.classList.add('marked');
+  }
+}
+function render(){
+  document.querySelectorAll('nav button').forEach((b,i)=>{
+    if(i===level)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+  $('level').textContent=levels[level]+(level?' review':' journal');
+  $('title').textContent=title(focusDay,level);
+  $('year').textContent=level===4?'A year in review':String((level===1?shift(start(focusDay,1),6):focusDay).getFullYear());
+  $('heading').textContent=level?'Reflection':iso(focusDay)===iso(new Date())?'Today’s entry':'Journal entry';
+  $('writing').value=entry()?.text||'';
+  $('writing').placeholder=prompts[level];
+  $('review').innerHTML=level<4?levels[level+1]+' review '+icon('arrow',16):'All entries '+icon('arrow',16);
+  stats();calendar();related();
+}
+$('writing').oninput=()=>{
+  const text=$('writing').value, existed=!!entry();
+  if(text.length)data.entries[currentKey()]={text,star:!!entry()?.star&&!!text.trim()};
+  else delete data.entries[currentKey()];
+  persist();
+  if(existed!==!!entry())calendar();
+};
+$('star').onclick=()=>{entry().star=!entry().star;persist();};
+$('review').onclick=()=>level===4?library('All entries'):go(start(focusDay,level),level+1);
+$('today').onclick=()=>go(date(iso(new Date())),0);
+for(const n of [-1,1]){
+  const b=$(n===1?'next':'prev');
+  b.innerHTML=icon(n===1?'right':'left');
+  b.onclick=()=>go(move(focusDay,level,n),level);
+}
+function dialog(title,html){
+  const m=$('modal');
+  m.innerHTML='<div class="bar"><h2 id="modalTitle"></h2><button id="close" aria-label="Close" class="icon">'+icon('close')+'</button></div>'+html;
+  $('modalTitle').textContent=title;
+  $('close').onclick=()=>m.close();
+  m.showModal();
+}
+function showNote(parent,n){
+  item(parent,[short(date(n.date))+' '+date(n.date).getFullYear(),n.source].filter(Boolean).join(' · '),n.text,()=>editNote(n));
+}
+function library(mode){
+  dialog(mode,'<input type="search" id="query" placeholder="Search words, dates or sources…" aria-label="Search"><div id="results"></div>');
+  function filter(){
+    const q=$('query').value.trim().toLowerCase();
+    const list=$('results');
+    list.replaceChildren();
+    if(mode!=='Resonance'){
+      for(const e of entries()){
+        if(mode==='Starred'&&!e.star)continue;
+        if((e.label+' '+iso(e.d)+' '+e.text).toLowerCase().includes(q))showEntry(list,e);
+      }
+    }
+    if(mode==='Resonance'||mode==='Search journal'){
+      for(const n of data.notes){
+        if((n.text+' '+n.source+' '+n.date).toLowerCase().includes(q))showNote(list,n);
+      }
+    }
+    if(!list.childElementCount)list.innerHTML='<p>'+(q?'Nothing matches that search.':'Nothing here yet.')+'</p>';
+    if(mode==='Resonance')button(list,'Add a note',()=>editNote(),'primary');
+  }
+  $('query').oninput=filter;
+  filter();$('query').focus();
+}
+function editNote(note){
+  dialog(note?'Edit resonance note':'New resonance note',`
+    <label>What stuck with you?<textarea id="thought"></textarea></label>
+    <label>Source or tags (optional)<input id="source" placeholder="Book, link, #idea…"></label>
+    <label>Date<input id="when" type="date" min="1000-01-01" max="9999-12-31" required></label>
+    <p>Link to</p><div id="checks" class="row" style="flex-wrap:wrap"></div>
+    <div class="bar"><button class="primary" id="saveNote">Save note</button><button class="danger" id="removeNote">Delete note</button></div>`);
+  $('thought').value=note?.text||'';
+  $('source').value=note?.source||'';
+  $('when').value=note?.date||iso(focusDay);
+  levels.forEach((name,i)=>{
+    const label=document.createElement('label');
+    const input=document.createElement('input');
+    input.type='checkbox';input.checked=(note?.levels||[level]).includes(i);
+    label.append(input,name);$('checks').append(label);
+  });
+  $('saveNote').onclick=()=>{
+    if(!$('thought').value.trim())return $('thought').focus();
+    if(!$('when').reportValidity())return;
+    const values={text:$('thought').value,source:$('source').value,date:$('when').value,
+      levels:levels.map((_,i)=>i).filter(i=>$('checks').children[i].firstChild.checked)};
+    if(note)Object.assign(note,values);else data.notes.unshift(values);
+    persist();related();$('modal').close();
+  };
+  $('removeNote').style.display=note?'':'none';
+  $('removeNote').onclick=()=>{
+    if(!confirm('Delete this note and its links?'))return;
+    data.notes.splice(data.notes.indexOf(note),1);
+    persist();related();$('modal').close();
+  };
+  $('thought').focus();
+}
+function download(markdown){
+  const text=markdown?[
+    '# Linked Journal',
+    ...entries().map(e=>'## '+(e.star?'★ ':'')+e.label+'\n\n'+e.text),
+    '## Resonance',
+    ...data.notes.map(n=>'### '+n.date+' '+n.source+'\n\n'+n.levels.map(i=>levels[i]).join(', ')+'\n\n'+n.text)
+  ].join('\n\n'):JSON.stringify(data,null,2);
+  const link=document.createElement('a');
+  link.download='Linked-Journal-'+iso(new Date())+(markdown?'.md':'.json');
+  link.href=URL.createObjectURL(new Blob([text],{type:markdown?'text/markdown':'application/json'}));
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+function backup(){
+  dialog('Backups & export',`
+    <p>This journal lives in this browser. Moving the file or clearing browser data can leave you with an empty journal. Keep a separate backup.</p>
+    <button id="json" class="primary">Download backup</button>
+    <button id="md" class="outline">Export Markdown</button>
+    <p>Both files contain all your writing in plain text. Keep them private.</p>
+    <h3>Restore a backup</h3>
+    <p>Choose a Linked Journal JSON backup. Restoring replaces this journal.</p>
+    <input type="file" aria-label="Choose backup" id="import" accept=".json">
+    <p role="alert" id="message"></p>`);
+  $('json').onclick=()=>download(false);
+  $('md').onclick=()=>download(true);
+  $('import').onchange=async event=>{
+    const input=event.target,file=input.files[0];
+    if(!file)return;
+    input.value='';
+    try{
+      const loaded=validate(JSON.parse(await file.text()));
+      if(!input.isConnected||!$('modal').open)return;
+      if(!confirm('Replace the current journal with '+Object.keys(loaded.entries).length+' entries and '+loaded.notes.length+' notes?'))return;
+      const old=data;data=loaded;persist();
+      if(dirty){
+        data=old;persist();
+        $('message').textContent='Could not save this backup. Your existing journal is unchanged.';
+        return;
+      }
+      go(focusDay,level);
+    }catch{
+      if(input.isConnected)$('message').textContent='Invalid journal backup. Nothing was replaced.';
+    }
+  };
+}
+const nav=$('nav');
+nav.innerHTML='<div class="label">Journal</div>';
+levels.forEach((name,i)=>{
+  const b=button(nav,'',()=>go(level===1&&i>1?start(focusDay,1):focusDay,i));
+  b.innerHTML=icon(['day','week','month','quarter','year'][i])+name;
+});
+const label=document.createElement('div');
+label.className='label';label.style.marginTop='32px';label.textContent='Library';nav.append(label);
+for(const [name,symbol] of [['All entries','archive'],['Starred','star'],['Resonance','spark']]){
+  button(nav,'',()=>library(name)).innerHTML=icon(symbol)+name;
+}
+$('add').innerHTML=icon('plus');
+$('resTitle').innerHTML=icon('spark',21)+'Resonance';
+$('newNote').onclick=$('add').onclick=()=>editNote();
+$('search').innerHTML=icon('search')+'<span>Search journal…</span><kbd>Ctrl K</kbd>';
+$('search').onclick=()=>library('Search journal');
+$('backup').innerHTML=icon('down')+'Backups & export';
+$('backup').onclick=backup;
+document.addEventListener('keydown',event=>{
+  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&!$('modal').open){
+    event.preventDefault();library('Search journal');
+  }
+});
+render();
+</script>
+</html>
